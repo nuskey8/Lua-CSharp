@@ -811,6 +811,8 @@ public class LuaState : IDisposable
     /// Loads .NET source text and a .NET chunk name. In byte-string mode, text is
     /// encoded as UTF-8. Use the byte overload for source that is already encoded.
     /// </summary>
+    /// <exception cref="LuaCompileException"></exception>
+    /// <exception cref="LuaParseException">If the parsing is unsuccessful</exception>
     public LuaClosure Load(ReadOnlySpan<char> chunk, string chunkName, LuaTable? environment = null)
     {
         var name = Platform.EncodeText(chunkName);
@@ -859,6 +861,8 @@ public class LuaState : IDisposable
     /// Loads encoded source bytes with a .NET chunk name. Byte-string mode preserves
     /// the source bytes, except for an initial UTF-8 BOM.
     /// </summary>
+    /// <exception cref="LuaCompileException">The script contains invalid semantics</exception>
+    /// <exception cref="LuaParseException">If the parsing is unsuccessful</exception>
     public LuaClosure Load(
         ReadOnlySpan<byte> chunk,
         string? chunkName = null,
@@ -893,7 +897,7 @@ public class LuaState : IDisposable
             {
                 if (!AllowsMode(mode, 'b'))
                 {
-                    throw new Exception("attempt to load a binary chunk (mode is 't')");
+                    throw new InvalidOperationException("attempt to load a binary chunk (mode is 't')");
                 }
 
                 return new(this, Parser.Undump(chunk, chunkName, Platform.StringMode), environment);
@@ -902,7 +906,7 @@ public class LuaState : IDisposable
 
         if (!AllowsMode(mode, 't'))
         {
-            throw new Exception("attempt to load a text chunk (mode is 'b')");
+            throw new InvalidOperationException("attempt to load a text chunk (mode is 'b')");
         }
 
         Encoding encoding;

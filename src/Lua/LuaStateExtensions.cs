@@ -23,7 +23,12 @@ public static class LuaStateExtensions
             : state.Load(module.ReadText(), module.Name);
     }
 
+    // It *could* throw multiple exceptions due to `state.GlobalState.Platform.FileSystem.Open`.
+    // However, these exceptions vary based on the implementing interface, so probably best to
+    // omit them here.
     /// <summary>Loads a file whose name is .NET text, or standard input when null.</summary>
+    /// <exception cref="LuaCompileException"></exception>
+    /// <exception cref="LuaParseException">If the parsing is unsuccessful</exception>
     public static async ValueTask<LuaClosure> LoadFileAsync(
         this LuaState state,
         string? fileName,
@@ -173,6 +178,8 @@ public static class LuaStateExtensions
     }
 
     /// <summary>Executes a file whose path is .NET text, including in byte-string mode.</summary>
+    /// <exception cref="LuaCompileException">The script contains invalid semantics</exception>
+    /// <exception cref="LuaParseException">If the parsing is unsuccessful</exception>
     [AsyncMethodBuilder(typeof(LightAsyncValueTaskMethodBuilder<>))]
     public static async ValueTask<int> DoFileAsync(
         this LuaState state,
@@ -189,6 +196,7 @@ public static class LuaStateExtensions
     }
 
     /// <summary>Executes a file whose path is .NET text, including in byte-string mode.</summary>
+    /// <exception cref=""></exception>
     [AsyncMethodBuilder(typeof(LightAsyncValueTaskMethodBuilder<>))]
     public static async ValueTask<LuaValue[]> DoFileAsync(
         this LuaState state,
