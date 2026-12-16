@@ -1674,8 +1674,8 @@ public static partial class LuaVirtualMachine
         if (!va.TryReadFunction(out var func))
         {
             if (
-                va.TryGetMetamethod(state.GlobalState, Metamethods.Call, out va)
-                && va.TryReadFunction(out func)
+                va.TryGetMetamethod(state.GlobalState, Metamethods.Call, out var metamethod)
+                && metamethod.TryReadFunction(out func)
             )
             {
                 newBase--;
@@ -1783,7 +1783,7 @@ public static partial class LuaVirtualMachine
                 LuaRuntimeException.AttemptInvalidOperation(
                     GetstateWithCurrentPc(context),
                     "call",
-                    metamethod
+                    va
                 );
             }
         }
@@ -1894,7 +1894,7 @@ public static partial class LuaVirtualMachine
                 LuaRuntimeException.AttemptInvalidOperation(
                     GetstateWithCurrentPc(context),
                     "call",
-                    metamethod
+                    iteratorRaw
                 );
             }
         }
@@ -2871,7 +2871,7 @@ public static partial class LuaVirtualMachine
                 LuaRuntimeException.AttemptInvalidOperation(
                     context == null ? state : GetstateWithCurrentPc(context),
                     "call",
-                    metamethod
+                    callable
                 );
             stack.PushRange(callable, left, right);
         }
@@ -3320,7 +3320,7 @@ public static partial class LuaVirtualMachine
             frame with
             {
                 CallerInstructionIndex = pc,
-                Flags = frame.Flags & (0 ^ CallStackFrameFlags.TailCall),
+                Flags = frame.Flags & ~CallStackFrameFlags.TailCall,
             }
         );
     }

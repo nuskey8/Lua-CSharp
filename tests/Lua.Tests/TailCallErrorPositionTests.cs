@@ -97,6 +97,21 @@ public class TailCallErrorPositionTests
         Assert.That(exception!.Message, Is.EqualTo("Lua-CSharp: tail-hook:2: message"));
     }
 
+    [TestCase("return u.x", "attempt to index a nil value (upvalue 'u')")]
+    [TestCase("return u + 1", "attempt to add a nil value")]
+    [TestCase("u()", "attempt to call a nil value")]
+    public void ErrorInsideTailCalledLuaFunctionReportsItsOwnLine(string body, string message)
+    {
+        using var state = LuaState.Create();
+        var exception = Assert.ThrowsAsync<LuaRuntimeException>(async () =>
+            await state.DoStringAsync(
+                $"local u = nil\nlocal function f()\n  {body}\nend\nreturn f()",
+                "=tail"
+            )
+        );
+        Assert.That(exception!.Message, Does.StartWith($"Lua-CSharp: tail:3: {message}"));
+    }
+
     [Test]
     public async Task OrdinaryCallsKeepReportingTheirLine()
     {

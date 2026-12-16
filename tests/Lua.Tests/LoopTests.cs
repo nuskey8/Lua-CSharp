@@ -94,4 +94,33 @@ return sum";
         Assert.That(result, Has.Length.EqualTo(1));
         Assert.That(result[0], Is.EqualTo(new LuaValue(15)));
     }
+
+    [TestCase("next, {10, 20}, nil, 'extra'")]
+    [TestCase("next, {10, 20}, nil, 'extra', 'more'")]
+    [TestCase("next, {10, 20}, nil, tostring(1)")]
+    [TestCase("next, {10, 20}, nil, ...")]
+    public async Task Test_GenericFor_ExtraExpressionsAreDiscarded(string expressions)
+    {
+        var source =
+            $@"
+local r = {{}}
+for k, v in {expressions} do
+    do
+        local a = k
+        r[#r + 1] = a + v
+    end
+end
+for k, v in {expressions} do
+    local a = k
+    r[#r + 1] = a + v
+end
+return table.concat(r, ',')";
+
+        var state = LuaState.Create();
+        state.OpenStandardLibraries();
+        var result = await state.DoStringAsync(source);
+
+        Assert.That(result, Has.Length.EqualTo(1));
+        Assert.That(result[0], Is.EqualTo(new LuaValue("11,22,11,22")));
+    }
 }
