@@ -577,6 +577,11 @@ class Parser : IPoolNode<Parser>, IDisposable
         var line = Scanner.LineNumber;
         var (e, c) = ExpressionList();
         Function.AdjustAssignment(3, c, e);
+        if (c > 3)
+        {
+            Function.FreeRegisterCount -= c - 3; // remove extra values
+        }
+
         Function.CheckStack(3);
         ForBody(@base, line, n - 3, false);
     }
